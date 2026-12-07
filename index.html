@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca T&amp;D</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biblioteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f2fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1c29" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="Aplicativo de catálogo de biblioteca pessoal com painel de leitura, busca rápida no acervo, cadastro de livros em painel lateral, empréstimos, conferência de estante e etiquetas com QR code. Visual limpo em tons pastéis, com lombadas coloridas e gráficos simples. Parecido com Libib, Goodreads e StoryGraph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma, organizada, afetuosa — uma biblioteca de casa bem cuidada
+   IDEA: a estante — cada livro é uma lombada colorida; o painel é a estante vista de frente
+   PICTURE: faixa de lombadas pastel no topo do painel, colorida pelo status de leitura
+   COLOUR and TYPE: fundo quase branco, pastéis (lavanda, sálvia, pêssego, céu, manteiga), tinta ameixa; Outfit + Figtree
+   LAYOUT: barra lateral no computador, barra inferior no celular; painel lateral estilo Notion para fichas */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2fc,#1e1c29);--card:light-dark(#ffffff,#292737);--ink:light-dark(#2e2a40,#efecf7);--mute:light-dark(#6e6884,#aba6c0);--line:light-dark(#e6dff2,#3a374c);--tint:light-dark(#efe8fd,#2f2b42);
+--lav:light-dark(#ddd2fa,#4a4174);--sage:light-dark(#c8ead3,#355a45);--peach:light-dark(#fcd5bf,#6a4636);--sky:light-dark(#c9e4f8,#34546d);--butter:light-dark(#f8e8ae,#5e5430);--rose:light-dark(#f8cbd8,#6a3a4e);
+--acc:light-dark(#6a5aa8,#c4b5f5);--accInk:light-dark(#fff,#1a1b24);--warn:light-dark(#b4532a,#f0a27c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html[data-mode=light]{color-scheme:light}html[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:var(--tint)}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 10px 18px}
+.brand b{font:700 19px Outfit,system-ui,sans-serif}.brand small{display:block;color:var(--mute);font-size:13px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--peach);display:grid;place-items:center}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;text-align:left;min-height:44px;color:var(--mute);font-weight:500}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{background:var(--card)}.nav.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #6a5aa81a}.nav.on svg{color:var(--acc)}
+.side .grow{flex:1}
+.who{display:flex;gap:6px;padding:6px;border-radius:12px;background:var(--lav)}
+.who button{flex:1;border:0;border-radius:8px;padding:8px 4px;background:none;cursor:pointer;font-size:14px;min-height:40px}
+.who button.on{background:var(--card);box-shadow:0 1px 3px #0001;font-weight:600}
+main{padding:max(clamp(18px,3vw,36px),env(safe-area-inset-top)) clamp(16px,3.5vw,44px) 110px;max-width:1240px;width:100%}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(28px,4vw,40px)}.top p{margin:6px 0 0;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;background:var(--acc);color:var(--accInk)}
+.btn.soft{background:var(--lav);color:var(--ink)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:var(--rose);color:var(--ink)}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.demo{font-size:13px;color:var(--mute);background:var(--butter);border-radius:10px;padding:8px 12px;margin-bottom:18px}
+.bnav{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{display:none}
+.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tint);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+.bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);min-width:56px;min-height:48px;cursor:pointer}
+.bnav button.on{color:var(--acc);font-weight:600}.bnav svg{width:22px;height:22px}
+.bnav .plus{background:var(--acc);color:var(--accInk);border-radius:16px;width:52px;height:52px;min-width:52px;justify-content:center;margin-top:-18px;box-shadow:0 4px 14px #5b4b8a55}}
+</style>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h4v14H4zM10 4h4v15h-4zM15.5 5.5l3.8-1 3.2 13.6-3.8 1z"/></svg></div><div><b>Biblioteca T&amp;D</b><small>Tainá &amp; Douglas</small></div></div>
+  <div id="sideNav"></div>
+  <div class="grow"></div>
+  <div style="font-size:12px;color:var(--mute);padding:0 6px 6px">Conectado como</div>
+  <div class="who" id="who"></div>
+</aside>
+<main id="main"><p style="color:var(--mute)">Carregando o acervo…</p></main>
+</div>
+<nav class="bnav" id="bnav"></nav>
+
+<style>
+.shelf{display:flex;align-items:flex-end;gap:3px;height:150px;padding:0 6px;border-bottom:8px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
+.spine{flex:1 0 9px;max-width:22px;border-radius:3px 3px 1px 1px;box-shadow:inset -2px 0 0 #0000000d}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:0;color:var(--ink);border-radius:16px;padding:16px 18px;cursor:pointer;text-align:left}
+.kpi .l{color:var(--ink);opacity:.75}.kpi .v{font:600 clamp(28px,3.4vw,36px)/1 Outfit,system-ui,sans-serif;margin:6px 0 4px;white-space:nowrap}.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .d{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px #6a5aa80d;border-radius:18px;padding:20px}
+.card h2{font-size:20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--lav);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;font:500 13px Figtree,system-ui,sans-serif;min-height:34px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0001}
+.ring{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring svg{width:170px;height:170px;flex:none}
+.legend{display:grid;gap:8px;flex:1;min-width:170px}
+.legend div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.legend span{display:flex;align-items:center;gap:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.bar i b{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.goal{height:14px;border-radius:8px;background:var(--bg);overflow:hidden;margin:10px 0 6px}.goal b{display:block;height:100%;background:var(--sage)}
+.mini{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.mini:first-of-type{border-top:0}
+.mini .t{font-weight:600;line-height:1.25}.mini .s{font-size:13px;color:var(--mute)}
+.late{color:var(--warn);font-weight:600}
+.quote{background:var(--lav);border-radius:18px;padding:20px 22px;margin-bottom:18px}.qk{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:6px}
+.quote blockquote{margin:0;font:500 clamp(19px,2.2vw,24px)/1.35 Outfit,system-ui,sans-serif;white-space:pre-line;max-width:60ch}.quote blockquote::before{content:'“'}.quote blockquote::after{content:'”'}
+.qe{margin:0 0 12px;color:var(--ink);opacity:.8}.qf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.qb{border:0;background:none;padding:0;cursor:pointer;color:var(--ink);opacity:.75;text-align:left;font-size:15px;min-height:44px}.qb:hover{opacity:1;text-decoration:underline}.quote .btn.ghost{border-color:#00000022}
+.alert{background:var(--peach);border-radius:16px;padding:14px 18px;margin-bottom:18px}.alert>b{font:600 17px Outfit,system-ui,sans-serif;display:block;margin-bottom:4px}.alert .mini{color:var(--ink);padding:8px 0}
+</style>
+
+<style>
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:50px}
+.search input{border:0;background:none;outline:0;flex:1;font-size:16px;min-height:48px}
+.search svg{width:20px;height:20px;color:var(--mute);flex:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:42px;font-size:15px}
+.count{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:var(--acc);background:var(--tint)}
+.row .t{font-weight:600;line-height:1.25}.row .s{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.cv{width:44px;height:62px;border-radius:4px 6px 6px 4px;display:grid;place-items:center;font:600 13px Outfit,system-ui,sans-serif;color:#2a2838aa;overflow:hidden;box-shadow:inset 4px 0 0 #00000012;background-size:cover;background-position:center}
+.code{font:600 12px/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;white-space:nowrap}
+.pill{font-size:12px;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.gridv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.tile{border:0;background:none;text-align:left;cursor:pointer;padding:0}
+.tile .cv{width:100%;height:auto;aspect-ratio:2/3;font-size:15px;padding:10px;text-align:center;line-height:1.2;border-radius:6px 10px 10px 6px}
+.tile .t{font-weight:600;font-size:14px;line-height:1.25;margin-top:8px}.tile .s{font-size:13px;color:var(--mute)}
+.more{display:block;margin:16px auto 0}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:#1a1b2455;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--card);z-index:41;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px #0002}
+.drawer.on{transform:none}
+.dh{background:var(--tint);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:18px}
+.x{border:0;background:var(--bg);border-radius:10px;width:44px;height:44px;cursor:pointer;font-size:20px}
+.db{overflow:auto;padding:18px;flex:1}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin-bottom:16px}
+.hero .cv{width:110px;height:160px;font-size:18px;padding:10px;text-align:center;line-height:1.2}
+.hero h3{font-size:22px;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin-top:8px}.facts dt{color:var(--mute)}.facts dd{margin:0}
+details.sec{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.sec>summary{cursor:pointer;padding:12px 16px;font:600 15px Outfit,system-ui,sans-serif;list-style:none;display:flex;justify-content:space-between}
+details.sec>summary::after{content:"+";color:var(--mute)}details.sec[open]>summary::after{content:"–"}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:2px 16px 16px}
+.fg .w{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;background:var(--bg);font-size:16px;color:var(--ink)}
+label.f textarea{min-height:80px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.person{background:var(--tint);border-radius:12px;padding:12px;display:grid;gap:8px}
+.person b{font:600 14px Outfit,system-ui,sans-serif}
+.stars{display:flex;gap:2px}.stars button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--line);padding:0 2px;min-height:36px}.stars button.on{color:#e8b84a}
+.scan{display:grid;gap:10px;background:var(--sky);border-radius:14px;padding:14px;margin-bottom:14px}
+.scan .r{display:flex;gap:8px;flex-wrap:wrap}.scan input{flex:1 1 160px;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;background:var(--card)}
+.note{font-size:13px;color:var(--mute)}
+.coverpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:520px){.fg{grid-template-columns:1fr}.hero{grid-template-columns:84px minmax(0,1fr)}.hero .cv{width:84px;height:122px;font-size:14px}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:.2s;max-width:90vw;font-size:15px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:#1a1b2466;padding:16px}.dlg.on{display:grid}
+.dlg>div{background:var(--card);border-radius:18px;padding:22px;max-width:420px;width:100%}.dlg p{margin:8px 0 18px}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end}
+</style>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px}.tbl td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.confbig{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.confbig .n{font:600 clamp(40px,6vw,56px)/1 Outfit,system-ui,sans-serif}
+.ok{background:var(--sage)}.miss{background:var(--peach)}
+.sheet{background:#fff;color:#222;width:100%;max-width:640px;aspect-ratio:210/297;margin:0 auto;padding:3.6% 2.3%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100% - 0px)/11);gap:0 1.2%;box-shadow:0 6px 30px #0002;border-radius:4px}
+.lab{border:1px dashed #ddd;border-radius:6px;display:grid;grid-template-columns:auto 1fr;gap:6%;align-items:center;padding:4% 5%;overflow:hidden}
+.lab svg{height:100%;max-height:100%;width:auto;aspect-ratio:1}
+.lab b{font:700 clamp(8px,1.8vw,13px)/1.1 Outfit,system-ui,sans-serif;display:block}.lab small{font-size:clamp(6px,1.1vw,9px);line-height:1.15;display:block;margin-top:2px;color:#555}
+.tagchip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:14px;margin:3px}
+.tagchip button{border:0;background:none;cursor:pointer;color:var(--mute)}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;box-shadow:none;max-width:none;width:210mm;height:297mm;padding:15.1mm 7.2mm;gap:0 2.5mm;grid-auto-rows:38.1mm}.lab{border:0}}
+.scanner{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column}.scanner.on{display:flex}
+.scanner video{flex:1;width:100%;min-height:0;object-fit:cover}
+.scanner .frame{position:absolute;left:10%;right:10%;top:32%;height:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 2000px #0006;pointer-events:none}
+.scanner .sbar{background:#1e1c29;color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.scanner .sbar .r{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.scanner #scanMsg{font-size:16px;min-height:24px}
+.scanner .btn.ghost{color:#fff;border-color:#ffffff55}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login>div{background:var(--card);border-radius:22px;padding:28px;width:min(400px,100%);box-shadow:0 10px 40px #6a5aa822;display:grid;gap:14px}
+.login .logo{width:56px;height:56px;border-radius:16px}
+.linkbtn{border:0;background:none;color:var(--acc);cursor:pointer;padding:8px 0;font-weight:500;min-height:40px}
+</style>
+<div class="scanner" id="scanner"><video id="scanV" playsinline muted autoplay></video><div class="frame"></div><div class="sbar"><div id="scanMsg">Aponte a câmera para o código de barras ou para o QR da etiqueta</div><div class="r"><button class="btn ghost" id="scanPhoto">Usar uma foto</button><button class="btn" id="scanClose">Concluir</button></div></div></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+<div class="dlg" id="dlg"><div><h3 id="dlgT"></h3><p id="dlgP"></p><div class="acts"><button class="btn ghost" id="dlgNo">Cancelar</button><button class="btn" id="dlgYes">Confirmar</button></div></div></div>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="coverIn" accept="image/*" hidden>
+
+<script src="firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const PEOPLE={taina:'Tainá',douglas:'Douglas'};
+const ST=['Não lido','Quero ler','Lendo','Lido','Abandonado','Relendo'];
+const STC={'Não lido':'var(--line)','Quero ler':'var(--sky)','Lendo':'var(--butter)','Lido':'var(--sage)','Abandonado':'var(--rose)','Relendo':'var(--lav)'};
+const CATC=['var(--lav)','var(--sage)','var(--peach)','var(--sky)','var(--butter)','var(--rose)'];
+const APP_URL='https://tainafeu.github.io/biblioteca-td/';
+const themeMode=()=>{try{return localStorage.getItem('td-tema')||'auto'}catch(e){return 'auto'}};
+const applyTheme=m=>{if(m==='auto')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m};
+applyTheme(themeMode()); /* no app final: endereço do app, ex. https://biblioteca-td.web.app/ */
+const qrText=c=>APP_URL?APP_URL+'#livro-'+c:c;
+let S={books:[],loans:[],wishes:[],conf:null,confHist:[],settings:{clubes:['TAG','Intrínsecos'],locais:['Escritório','Casa','Emprestado','Incerto'],sublocais:['Estante 1','Estante 2'],meta:{taina:24,douglas:24},categorias:[]},me:'taina'};
+let V={view:'inicio',q:'',f:{cat:'',local:'',st:'',fmt:'',tag:''},sort:'codigo',mode:'list',shown:60,scope:'taina',labSel:'todos'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>s?s.split('-').reverse().join('/'):'';
+let FB=null;const SYNC={books:new Map(),est:{}};
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const estado=()=>({config:{settings:S.settings},emprestimos:{lista:S.loans},desejos:{lista:S.wishes},conferencia:{atual:S.conf,hist:S.confHist}});
+function save(){
+  if(!FB)return;const {F,db}=FB;const ops=[];
+  const cur=new Map(S.books.map(b=>[b.id,b]));
+  for(const [id,b] of cur){const j=stable(b);if(SYNC.books.get(id)!==j){ops.push(['set',F.doc(db,'livros',id),JSON.parse(j)]);SYNC.books.set(id,j)}}
+  for(const id of [...SYNC.books.keys()])if(!cur.has(id)){ops.push(['del',F.doc(db,'livros',id)]);SYNC.books.delete(id)}
+  const e=estado();for(const k in e){const j=stable(e[k]);if(SYNC.est[k]!==j){ops.push(['set',F.doc(db,'estado',k),JSON.parse(j)]);SYNC.est[k]=j}}
+  for(let i=0;i<ops.length;i+=450){const bt=F.writeBatch(db);ops.slice(i,i+450).forEach(o=>o[0]==='set'?bt.set(o[1],o[2]):bt.delete(o[1]));bt.commit().catch(err=>toast('Não foi possível salvar ('+(err.code||err.message)+')'))}
+}
+const catColor=c=>{const i=[...S.settings.categorias].indexOf(c);return CATC[(i<0?0:i)%CATC.length]};
+const st=(b,p)=>(b.leitura&&b.leitura[p]&&b.leitura[p].status)||'Não lido';
+const initials=t=>t.replace(/^(O|A|Os|As|Um|Uma)\s/,'').split(/\s+/).filter(w=>/^[\p{L}\d]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const capaSrc=b=>b.capa||b.capaUrl||'';
+const cover=(b,cls='cv')=>capaSrc(b)?`<div class="${cls}" style="background:${catColor(b.categoria)} url('${esc(capaSrc(b))}') center/cover no-repeat"></div>`:`<div class="${cls}" style="background:${catColor(b.categoria)}">${cls==='cv'?esc(initials(b.titulo)):''}</div>`;
+const coverBig=b=>capaSrc(b)?`<div class="cv" style="background:${catColor(b.categoria)} url('${esc(capaSrc(b))}') center/cover no-repeat"></div>`:`<div class="cv" style="background:${catColor(b.categoria)}">${esc(b.titulo)}</div>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(title,text,yes){$('#dlgT').textContent=title;$('#dlgP').textContent=text;$('#dlg').classList.add('on');$('#dlgYes').onclick=()=>{$('#dlg').classList.remove('on');yes()};$('#dlgNo').onclick=()=>$('#dlg').classList.remove('on')}
+const ICON={
+inicio:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+acervo:'<path d="M4 5h4v14H4zM10 4h4v15h-4zM15.5 5.5l3.8-1 3.2 13.6-3.8 1z"/>',
+emprestimos:'<path d="M7 7h10l-3-3M17 17H7l3 3"/>',
+conferencia:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/>',
+etiquetas:'<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/>',
+desejos:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const ic=(n,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const VIEWS=[['inicio','Início'],['acervo','Acervo'],['emprestimos','Empréstimos'],['conferencia','Conferência'],['etiquetas','Etiquetas'],['desejos','Desejos'],['ajustes','Ajustes']];
+
+function shell(){
+  $('#sideNav').innerHTML=VIEWS.map(([k,l])=>`<button class="nav ${V.view===k?'on':''}" data-go="${k}">${ic(k)}${l}</button>`).join('')+`<button class="nav" data-new style="margin-top:10px;color:var(--acc);font-weight:600">${ic('plus')}Novo livro</button>`;
+  $('#who').innerHTML=`<span style="flex:1;padding:8px 10px;font-weight:600">${esc(PEOPLE[S.me]||'')}</span><button data-logout style="flex:none;padding:8px 12px">Sair</button>`;
+  const bn=[['inicio','Início'],['acervo','Acervo'],['+',''],['conferencia','Conferir'],['mais','Mais']];
+  $('#bnav').innerHTML=bn.map(([k,l])=>k==='+'?`<button class="plus" data-new aria-label="Novo livro">${ic('plus',26)}</button>`:k==='mais'?`<button class="${['emprestimos','etiquetas','desejos','ajustes'].includes(V.view)?'on':''}" data-more>${ic('ajustes',22)}${l}</button>`:`<button class="${V.view===k?'on':''}" data-go="${k}">${ic(k,22)}${l}</button>`).join('');
+}
+function go(v){V.view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+function render(){const ae=document.activeElement,aid=ae&&ae.id&&$('#main').contains(ae)?ae.id:'',sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;shell();const m=$('#main');m.innerHTML=({inicio:vInicio,acervo:vAcervo,emprestimos:vEmp,conferencia:vConf,etiquetas:vEtq,desejos:vDes,ajustes:vAju}[V.view]||vInicio)();if(V.view==='acervo')bindAcervo();if(V.view==='conferencia')bindConf();if(aid){const el=document.getElementById(aid);if(el){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
+let _rq=0;function softRender(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;if(USER)render()})}
+const demoNote='';const _oldNote=('<div class="demo">Prévia: o acervo é o da sua planilha (400 livros, códigos TD-0001 a TD-0400). Status de leitura e empréstimos estão simulados só para mostrar o painel. Câmera ao vivo e busca on-line funcionam no app final.</div>');
+
+/* ---------- INÍCIO ---------- */
+function vInicio(){
+  const B=S.books, n=B.length, sc=V.scope;
+  const stOf=b=>sc==='casal'?(['taina','douglas'].some(p=>st(b,p)==='Lido')?'Lido':['taina','douglas'].some(p=>['Lendo','Relendo'].includes(st(b,p)))?'Lendo':st(b,'taina')):st(b,sc);
+  const cnt={};ST.forEach(s=>cnt[s]=0);B.forEach(b=>cnt[stOf(b)]++);
+  const lidos=cnt['Lido'],pct=n?Math.round(lidos/n*100):0;
+  const emp=B.filter(b=>b.emprestimo),inc=B.filter(b=>b.local==='Incerto');
+  const lendo=B.filter(b=>['Lendo','Relendo'].includes(stOf(b)));
+  const spines=B.slice(0,90).map((b,i)=>`<div class="spine" title="${esc(b.titulo)}" style="height:${62+((i*37)%38)}%;background:${STC[stOf(b)]==='var(--line)'?catColor(b.categoria):STC[stOf(b)]}"></div>`).join('');
+  let a=0;const R=70,C=2*Math.PI*R;
+  const arcs=ST.filter(s=>cnt[s]).map(s=>{const f=cnt[s]/n,d=`<circle r="${R}" cx="85" cy="85" fill="none" stroke="${STC[s]}" stroke-width="22" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-a*C}" transform="rotate(-90 85 85)"/>`;a+=f;return d}).join('');
+  const cats={};B.forEach(b=>cats[b.categoria]=(cats[b.categoria]||0)+1);
+  const catRows=Object.entries(cats).sort((x,y)=>y[1]-x[1]);const mx=catRows[0]?catRows[0][1]:1;
+  const loc={};B.forEach(b=>{const l=b.emprestimo?'Emprestado':b.local;loc[l]=(loc[l]||0)+1});
+  const fmt={};B.forEach(b=>fmt[b.formato]=(fmt[b.formato]||0)+1);
+  const yr=new Date().getFullYear();
+  const goals=Object.entries(PEOPLE).map(([p,l])=>{const k=B.filter(b=>st(b,p)==='Lido'&&(b.leitura[p].fim||'').startsWith(yr)).length,m=S.settings.meta[p]||1;return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><b>${l}</b><span>${k} de ${m}</span></div><div class="goal"><b style="width:${Math.min(100,k/m*100)}%"></b></div></div>`}).join('');
+  const late=emp.filter(b=>b.emprestimo.prazo&&b.emprestimo.prazo<today());
+  if(!n)return `<div class="top"><div><h1>Bem-vindos à Biblioteca T&amp;D</h1><p>O acervo ainda está vazio.</p></div></div><div class="quote"><div class="qk">Primeiro passo</div><p class="qe">Importar os 400 livros da planilha antiga, já com códigos TD-0001 a TD-0400. Leva poucos segundos e só precisa ser feito uma vez.</p><button class="btn" id="doImport">Importar acervo da planilha</button></div><p class="note">Prefere começar do zero? Use o botão + para cadastrar livros.</p>`;
+  return demoNote+`<div class="top"><div><h1>${pct}% do acervo já foi lido</h1><p>${n} livros · ${lendo.length} em leitura · ${emp.length} emprestados${late.length?` · <span class="late">${late.length} com prazo vencido</span>`:''}</p></div>
+  <div class="seg">${[['taina','Tainá'],['douglas','Douglas'],['casal','Os dois']].map(([k,l])=>`<button class="${sc===k?'on':''}" data-scope="${k}">${l}</button>`).join('')}</div></div>
+  ${late.length?`<div class="alert"><b>${late.length===1?'1 empréstimo atrasado':late.length+' empréstimos atrasados'}</b>${late.map(b=>`<button class="mini" data-open="${esc(b.id)}" style="width:100%;background:none;border:0;border-top:1px solid #0000001a;text-align:left"><div><div class="t">${esc(b.titulo)}</div><div class="s">com ${esc(b.emprestimo.pessoa)} · prazo era ${fmtD(b.emprestimo.prazo)} · ${Math.round((new Date(today())-new Date(b.emprestimo.prazo))/864e5)} dias de atraso</div></div></button>`).join('')}</div>`:''}
+  <div class="shelf" aria-hidden="true">${spines}</div>
+  ${quoteCard()}
+  <div class="kpis">
+   <button class="kpi" data-go="acervo" style="background:var(--lav)"><div class="l">Acervo</div><div class="v">${n}</div><div class="l">${fmt['Físico']||0} físicos · ${(fmt['E-book']||0)+(fmt['Audiobook']||0)} digitais</div></button>
+   <button class="kpi" data-filter="st:Lido" style="background:var(--sage)"><div class="l">Lidos</div><div class="v">${lidos}</div><div class="l">${pct}% do total</div></button>
+   <button class="kpi" data-filter="st:Lendo" style="background:var(--butter)"><div class="l">Lendo agora</div><div class="v">${lendo.length}</div><div class="l">${cnt['Quero ler']} na fila "quero ler"</div></button>
+   <button class="kpi" data-go="emprestimos" style="background:var(--peach)"><div class="l">Emprestados</div><div class="v">${emp.length}</div><div class="l">${n?Math.round(emp.length/n*100):0}% fora de casa</div></button>
+   <button class="kpi" data-filter="local:Incerto" style="background:var(--rose)"><div class="l">Local incerto</div><div class="v">${inc.length}</div><div class="l">para procurar</div></button>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Situação de leitura</h2><div class="ring"><svg viewBox="0 0 170 170">${arcs}<text x="85" y="82" text-anchor="middle" style="font:600 30px Outfit,system-ui,sans-serif;fill:var(--ink)">${pct}%</text><text x="85" y="104" text-anchor="middle" style="font:13px Figtree,system-ui,sans-serif;fill:var(--mute)">lidos</text></svg>
+   <div class="legend">${ST.map(s=>`<div><span><i style="width:12px;height:12px;border-radius:50%;background:${STC[s]};display:inline-block"></i>${s}</span><b>${cnt[s]} <small style="color:var(--mute);font-weight:400">${n?Math.round(cnt[s]/n*100):0}%</small></b></div>`).join('')}</div></div></div>
+   <div class="card"><h2>Por categoria</h2><div class="bars">${catRows.map(([c,k])=>`<div class="bar"><span>${esc(c)}</span><i><b style="width:${k/mx*100}%;background:${catColor(c)}"></b></i><em>${k}</em></div>`).join('')}</div></div>
+   <div class="card"><h2>Lendo agora</h2>${lendo.length?lendo.slice(0,6).map(b=>`<div class="mini" data-open="${esc(b.id)}">${cover(b)}<div><div class="t">${esc(b.titulo)}</div><div class="s">${esc(b.autores)} · ${['taina','douglas'].filter(p=>['Lendo','Relendo'].includes(st(b,p))).map(p=>PEOPLE[p]).join(' e ')}</div></div></div>`).join(''):'<p class="note">Nenhuma leitura em andamento.</p>'}</div>
+   <div class="card"><h2>Meta de leitura ${yr}</h2>${goals}<h2 style="margin-top:20px">Onde estão os livros</h2><div class="bars">${Object.entries(loc).sort((x,y)=>y[1]-x[1]).map(([l,k])=>`<div class="bar"><span>${esc(l)}</span><i><b style="width:${k/n*100}%;background:var(--sky)"></b></i><em>${k}</em></div>`).join('')}</div></div>
+  </div>`;
+}
+
+function quotes(){const out=[];S.books.forEach(b=>{[['citacoes','Citação'],['notas','Nota']].forEach(([k,tipo])=>{const t=(b[k]||'').trim();if(!t)return;(t.includes('\n\n')?t.split(/\n\s*\n/):t.split('\n')).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({b,tipo,x}))})});return out}
+let QOFF=0;
+function quoteCard(){
+  const q=quotes();
+  if(!q.length)return `<div class="quote"><div class="qk">Citação do dia</div><p class="qe">As citações e notas que vocês salvarem nas fichas dos livros aparecem aqui, uma por dia.</p><button class="btn soft" data-quote-add>Adicionar uma citação</button></div>`;
+  const d=new Date(),seed=d.getFullYear()*400+d.getMonth()*31+d.getDate();const it=q[(seed+QOFF)%q.length];
+  return `<div class="quote"><div class="qk">${it.tipo==='Nota'?'Nota de leitura':'Citação do dia'}</div><blockquote>${esc(it.x)}</blockquote><div class="qf"><button class="qb" data-open="${esc(it.b.id)}">${esc(it.b.titulo)}${it.b.autores?' · '+esc(it.b.autores):''}</button>${q.length>1?`<button class="btn ghost" data-quote-next>Outra</button>`:''}</div></div>`;
+}
+
+/* ---------- ACERVO ---------- */
+function filtered(){
+  const q=norm(V.q).trim(),f=V.f;
+  let r=S.books.filter(b=>{
+    if(f.cat&&b.categoria!==f.cat)return false;
+    if(f.local&&(b.emprestimo?'Emprestado':b.local)!==f.local)return false;
+    if(f.st&&!(f.st==='Lendo'?['Lendo','Relendo'].includes(st(b,S.me)):st(b,S.me)===f.st))return false;
+    if(f.fmt&&b.formato!==f.fmt)return false;
+    if(f.tag&&!(b.tags||[]).includes(f.tag)&&(b.origem||{}).clube!==f.tag)return false;
+    if(!q)return true;
+    return q.split(/\s+/).every(w=>norm([b.titulo,b.subtitulo,b.autores,b.codigo,b.isbn,b.editora,b.serie,(b.tags||[]).join(' '),b.sublocal].join(' ')).includes(w));
+  });
+  const k=V.sort;r.sort((a,b)=>k==='titulo'?a.titulo.localeCompare(b.titulo,'pt'):k==='autor'?(a.autores||'~').localeCompare(b.autores||'~','pt'):k==='recentes'?(b.criado||'').localeCompare(a.criado||'')||b.codigo.localeCompare(a.codigo):a.codigo.localeCompare(b.codigo));
+  return r;
+}
+const opts=(arr,sel,first)=>`<option value="">${first}</option>`+arr.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+function vAcervo(){
+  const cats=[...new Set(S.books.map(b=>b.categoria))].sort();
+  const tags=[...new Set(S.books.flatMap(b=>[...(b.tags||[]),...((b.origem||{}).clube?[b.origem.clube]:[])]))].sort();
+  return `<div class="top"><div><h1>Acervo</h1><p>Busque por título, autor, código, ISBN, editora ou série</p></div><button class="btn" data-new>${ic('plus',18)}Novo livro</button></div>
+  <div class="searchbar"><label class="search">${ic('search')}<input id="q" type="search" placeholder="Buscar no acervo…" value="${esc(V.q)}" autocomplete="off"></label><button class="btn soft" id="scanSearch">${ic('cam',18)}Bipar</button></div>
+  <div class="filters">
+   <select data-f="cat" aria-label="Categoria">${opts(cats,V.f.cat,'Todas as categorias')}</select>
+   <select data-f="local" aria-label="Local">${opts(S.settings.locais,V.f.local,'Todos os locais')}</select>
+   <select data-f="st" aria-label="Leitura">${opts(ST,V.f.st,'Leitura de '+PEOPLE[S.me])}</select>
+   <select data-f="fmt" aria-label="Formato">${opts(['Físico','E-book','Audiobook'],V.f.fmt,'Todos os formatos')}</select>
+   <select data-f="tag" aria-label="Tag ou clube">${opts(tags,V.f.tag,'Tags e clubes')}</select>
+   <select id="sort" aria-label="Ordenar">${[['codigo','Por código'],['titulo','Por título'],['autor','Por autor'],['recentes','Recentes']].map(([k,l])=>`<option value="${k}" ${V.sort===k?'selected':''}>${l}</option>`).join('')}</select>
+   <div class="seg"><button class="${V.mode==='list'?'on':''}" data-mode="list">Lista</button><button class="${V.mode==='grid'?'on':''}" data-mode="grid">Capas</button></div>
+  </div><div id="res"></div>`;
+}
+function resHTML(){
+  const r=filtered(),sh=r.slice(0,V.shown);
+  if(!r.length)return `<div class="empty">Nenhum livro encontrado.<br><br><button class="btn soft" data-new>Cadastrar novo livro</button></div>`;
+  const body=V.mode==='grid'?`<div class="gridv">${sh.map(b=>`<button class="tile" data-open="${esc(b.id)}">${coverBig(b)}<div class="t">${esc(b.titulo)}</div><div class="s">${esc(b.codigo)} · ${esc(b.autores||'—')}</div></button>`).join('')}</div>`
+  :`<div class="list">${sh.map(b=>{const s=st(b,S.me);return `<button class="row" data-open="${esc(b.id)}">${cover(b)}<div><div class="t">${esc(b.titulo)}${b.volume?` <small style="color:var(--mute)">· vol. ${b.volume}</small>`:''}</div><div class="s">${esc(b.autores||'Autor não informado')}${b.editora?' · '+esc(b.editora):''}</div></div><div class="r"><span class="code">${esc(b.codigo)}</span>${b.emprestimo?'<span class="pill" style="background:var(--peach)">Emprestado</span>':s!=='Não lido'?`<span class="pill" style="background:${STC[s]}">${s}</span>`:''}</div></button>`}).join('')}</div>`;
+  return `<div class="count">${r.length} ${r.length===1?'livro':'livros'}</div>${body}${r.length>V.shown?`<button class="btn ghost more" id="more">Mostrar mais (${r.length-V.shown})</button>`:''}`;
+}
+function bindAcervo(){
+  const res=$('#res');res.innerHTML=resHTML();
+  $('#q').addEventListener('input',e=>{V.q=e.target.value;V.shown=60;res.innerHTML=resHTML()});
+  document.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{V.f[s.dataset.f]=s.value;V.shown=60;res.innerHTML=resHTML()});
+  $('#sort').onchange=e=>{V.sort=e.target.value;res.innerHTML=resHTML()};
+  $('#scanSearch').onclick=()=>scan(code=>{const b=findByCode(code);if(b)openBook(b.id);else{V.q=code;$('#q').value=code;res.innerHTML=resHTML();toast('Código '+code+' não está no acervo')}});
+}
+
+/* ---------- FICHA / CADASTRO ---------- */
+function blank(){return{id:'',codigo:'',titulo:'',subtitulo:'',autores:'',isbn:'',editora:'',ano:'',edicao:'',paginas:'',idioma:'Português',tradutor:'',categoria:'Literatura',tags:[],serie:'',volume:null,formato:'Físico',acabamento:'Comum',conservacao:'Bom',autografado:false,primeira:false,origem:{tipo:'Compra'},local:'Casa',sublocal:'',leitura:{},capa:'',notas:'',citacoes:'',emprestimo:null}}
+function nextCode(){const m=S.books.reduce((x,b)=>Math.max(x,+b.codigo.slice(3)||0),0);return 'TD-'+String(m+1).padStart(4,'0')}
+let EDIT=null;
+function openBook(id,prefill){
+  EDIT=id?JSON.parse(JSON.stringify(S.books.find(b=>b.id===id))):Object.assign(blank(),prefill||{});
+  const isNew=!id;EDIT.leitura=EDIT.leitura||{};
+  const b=EDIT,F=(k,l,t='text',w='')=>`<label class="f ${w}">${l}<input data-k="${k}" type="${t}" value="${esc(k.split('.').reduce((o,x)=>o&&o[x],b)??'')}"></label>`;
+  const SEL=(k,l,arr,w='')=>`<label class="f ${w}">${l}<select data-k="${k}">${arr.map(x=>`<option ${x===k.split('.').reduce((o,y)=>o&&o[y],b)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const o=b.origem||{};
+  const person=p=>{const L=b.leitura[p]||{};return `<div class="person"><b>${PEOPLE[p]}</b><div class="fg" style="padding:0">${SEL('leitura.'+p+'.status','Status',ST)}<label class="f">Avaliação<div class="stars" data-stars="${p}">${[1,2,3,4,5].map(i=>`<button type="button" class="${(L.nota||0)>=i?'on':''}" data-v="${i}" aria-label="${i} estrelas">★</button>`).join('')}</div></label>${F('leitura.'+p+'.inicio','Início','date')}${F('leitura.'+p+'.fim','Fim','date')}</div></div>`};
+  const cats=[...new Set([...S.settings.categorias,...S.books.map(x=>x.categoria)])].sort();
+  $('#drawer').innerHTML=`<div class="dh"><h2>${isNew?'Novo livro':esc(b.codigo)}</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+  <div class="db">
+  ${isNew?`<div class="scan"><b style="font-family:Outfit,sans-serif">Preencher automaticamente</b><div class="r"><input id="isbnIn" inputmode="numeric" placeholder="Digite o ISBN (13 dígitos)" value="${esc(b.isbn)}"><button class="btn" id="lookup">Buscar</button><button class="btn ghost" id="scanNew" style="background:var(--card)">${ic('cam',18)}Câmera</button></div><span class="note" id="lkMsg">Busca na BrasilAPI (CBL, Mercado Editorial), Google Books e Open Library.</span></div>`:
+  `<div class="hero">${coverBig(b)}<div><h3>${esc(b.titulo)}</h3><div style="color:var(--mute)">${esc(b.autores||'Autor não informado')}</div><dl class="facts"><dt>Local</dt><dd>${esc(b.emprestimo?'Emprestado a '+b.emprestimo.pessoa:b.local+(b.sublocal?' · '+b.sublocal:''))}</dd><dt>Editora</dt><dd>${esc(b.editora||'—')}</dd>${b.serie?`<dt>Série</dt><dd>${esc(b.serie)}${b.volume?' #'+b.volume:''}</dd>`:''}<dt>${PEOPLE.taina}</dt><dd>${st(b,'taina')}</dd><dt>${PEOPLE.douglas}</dt><dd>${st(b,'douglas')}</dd></dl></div></div>`}
+  <details class="sec" ${isNew?'open':''}><summary>Identificação</summary><div class="fg">${F('titulo','Título *','text','w')}${F('subtitulo','Subtítulo','text','w')}${F('autores','Autor(es)','text','w')}${F('isbn','ISBN')}${F('editora','Editora')}${F('ano','Ano','number')}${F('edicao','Edição')}${F('paginas','Páginas','number')}${F('idioma','Idioma')}${F('tradutor','Tradutor(a)','text','w')}</div></details>
+  <details class="sec"><summary>Classificação</summary><div class="fg">${SEL('categoria','Categoria',cats)}${F('serie','Série / coleção')}${F('volume','Nº na série','number')}<label class="f w">Tags <input id="tagIn" placeholder="Digite e tecle Enter"><div id="tagBox">${(b.tags||[]).map(t=>`<span class="tagchip">${esc(t)}<button type="button" data-rmtag="${esc(t)}" aria-label="Remover">×</button></span>`).join('')}</div></label></div></details>
+  <details class="sec" ${isNew?'open':''}><summary>Exemplar e local</summary><div class="fg">${SEL('formato','Formato',['Físico','E-book','Audiobook'])}${SEL('acabamento','Acabamento',['Comum','Bolso','Capa dura','Box'])}${SEL('conservacao','Conservação',['Novo','Ótimo','Bom','Regular','Danificado'])}${SEL('local','Local',S.settings.locais.filter(l=>l!=='Emprestado'))}<label class="f w">Detalhe do local<input data-k="sublocal" list="subl" value="${esc(b.sublocal)}" placeholder="Ex.: Estante 2, prateleira B"><datalist id="subl">${S.settings.sublocais.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label><label class="chk"><input type="checkbox" data-k="autografado" ${b.autografado?'checked':''}>Autografado</label><label class="chk"><input type="checkbox" data-k="primeira" ${b.primeira?'checked':''}>Primeira edição</label></div></details>
+  <details class="sec"><summary>Origem</summary><div class="fg">${SEL('origem.tipo','Como chegou',['Compra','Presente','Clube'])}<div id="oriX" class="fg w" style="padding:0">${oriFields(o)}</div></div></details>
+  <details class="sec" ${isNew?'':'open'}><summary>Leitura</summary><div class="fg" style="grid-template-columns:1fr">${person('taina')}${person('douglas')}</div></details>
+  <details class="sec"><summary>Capa</summary><div class="fg"><div class="coverpick w">${coverBig(b).replace('class="cv"','class="cv" id="cvPrev" style="width:80px;height:116px;font-size:12px;padding:6px;text-align:center;'+(capaSrc(b)?`background:${catColor(b.categoria)} url('${esc(capaSrc(b))}') center/cover no-repeat`:'background:'+catColor(b.categoria))+'"')}<button type="button" class="btn soft" id="pickCover">Tirar foto ou escolher imagem</button>${capaSrc(b)?'<button type="button" class="btn ghost" id="rmCover">Remover</button>':''}</div><p class="note w" style="margin:0">Quando a capa não vier da busca on-line, use uma foto. Ela é reduzida para ocupar pouco espaço.</p></div></details>
+  <details class="sec"><summary>Notas e citações</summary><div class="fg"><label class="f w">Sinopse<textarea data-k="sinopse">${esc(b.sinopse||"")}</textarea></label><label class="f w">Notas<textarea data-k="notas">${esc(b.notas)}</textarea></label><label class="f w">Citações favoritas<textarea data-k="citacoes" placeholder="Uma citação por parágrafo. Se quiser, anote a página: (p. 42)">${esc(b.citacoes)}</textarea></label><p class="note w" style="margin:0">Citações e notas aparecem em destaque na página inicial, uma por dia.</p></div></details>
+  ${!isNew&&b.conferido?`<p class="note">Última conferência: ${fmtD(b.conferido)}</p>`:''}
+  </div>
+  <div class="df">${isNew?'':`${b.isbn?'<button class="btn ghost" id="fillNet">Completar pela internet</button>':''}<button class="btn danger" id="del">Excluir</button><button class="btn ghost" id="lend">${b.emprestimo?'Registrar devolução':'Emprestar'}</button>`}<button class="btn" id="saveB">${isNew?'Adicionar ao acervo':'Salvar'}</button></div>`;
+  openDrawer();bindForm(isNew);
+}
+function oriFields(o){
+  const t=o.tipo||'Compra';
+  const d=`<label class="f">Data<input data-k="origem.data" type="date" value="${esc(o.data||'')}"></label>`;
+  if(t==='Presente')return `<label class="f">Quem deu<input data-k="origem.quem" value="${esc(o.quem||'')}"></label>${d}<label class="f w">Ocasião<input data-k="origem.ocasiao" value="${esc(o.ocasiao||'')}" placeholder="Aniversário, Natal…"></label>`;
+  if(t==='Clube')return `<label class="f">Clube<select data-k="origem.clube">${S.settings.clubes.map(c=>`<option ${c===o.clube?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="f">Edição / mês<input data-k="origem.kit" value="${esc(o.kit||'')}" placeholder="Ex.: mar/2024"></label>${d}<label class="f">Valor (R$)<input data-k="origem.preco" inputmode="decimal" value="${esc(o.preco||'')}"></label>`;
+  return `<label class="f">Loja<input data-k="origem.loja" value="${esc(o.loja||'')}"></label>${d}<label class="f">Preço (R$)<input data-k="origem.preco" inputmode="decimal" value="${esc(o.preco||'')}"></label><label class="f">Novo ou usado<select data-k="origem.estado">${['Novo','Usado'].map(x=>`<option ${x===o.estado?'selected':''}>${x}</option>`).join('')}</select></label>`;
+}
+function setK(obj,k,v){const p=k.split('.');let o=obj;p.slice(0,-1).forEach(x=>{o[x]=o[x]||{};o=o[x]});o[p.at(-1)]=v}
+function collect(){document.querySelectorAll('#drawer [data-k]').forEach(el=>{let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number')v=v===''?null:+v;setK(EDIT,el.dataset.k,v)})}
+function bindForm(isNew){
+  const d=$('#drawer');
+  d.querySelector('[data-k="origem.tipo"]').onchange=e=>{collect();EDIT.origem.tipo=e.target.value;$('#oriX').innerHTML=oriFields(EDIT.origem)};
+  d.querySelectorAll('[data-stars]').forEach(box=>box.onclick=e=>{const v=+e.target.dataset.v;if(!v)return;const p=box.dataset.stars;EDIT.leitura[p]=EDIT.leitura[p]||{};EDIT.leitura[p].nota=EDIT.leitura[p].nota===v?0:v;box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=EDIT.leitura[p].nota))});
+  const tb=()=>$('#tagBox').innerHTML=EDIT.tags.map(t=>`<span class="tagchip">${esc(t)}<button type="button" data-rmtag="${esc(t)}" aria-label="Remover">×</button></span>`).join('');
+  $('#tagIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(v&&!EDIT.tags.includes(v))EDIT.tags.push(v);e.target.value='';tb()}};
+  $('#tagBox').onclick=e=>{const t=e.target.dataset.rmtag;if(t){EDIT.tags=EDIT.tags.filter(x=>x!==t);tb()}};
+  $('#pickCover').onclick=()=>{$('#coverIn').value='';$('#coverIn').click()};
+  if($('#rmCover'))$('#rmCover').onclick=()=>{EDIT.capa='';EDIT.capaUrl='';const p=$('#cvPrev');p.style.backgroundImage='';p.style.background=catColor(EDIT.categoria)};
+  $('#saveB').onclick=()=>{collect();if(!EDIT.titulo.trim()){toast('Informe ao menos o título');return}
+    if(isNew){EDIT.codigo=nextCode();EDIT.id=EDIT.codigo;EDIT.criado=today();S.books.push(EDIT);S.wishes=S.wishes.filter(w=>!(EDIT.isbn&&w.isbn===EDIT.isbn))}
+    else{const i=S.books.findIndex(b=>b.id===EDIT.id);S.books[i]=EDIT}
+    EDIT.atualizado=today();save();closeDrawer();render();toast(isNew?`${EDIT.codigo} adicionado ao acervo`:'Alterações salvas')};
+  if(isNew){
+    $('#lookup').onclick=()=>lookup($('#isbnIn').value);
+    $('#scanNew').onclick=()=>scan(c=>{$('#isbnIn').value=c;lookup(c)});
+  }else{
+    if($('#fillNet'))$('#fillNet').onclick=async()=>{collect();toast('Buscando dados…');const m=await fetchMeta(EDIT.isbn);if(!m){toast('Nada encontrado para este ISBN');return}const k=mergeMeta(EDIT,m);const i=S.books.findIndex(x=>x.id===EDIT.id);S.books[i]=EDIT;save();openBook(EDIT.id);toast(k?k+' campos completados':'Os dados já estavam completos')};
+    $('#del').onclick=()=>ask('Excluir este livro?',`${EDIT.codigo} · ${EDIT.titulo} sai do acervo. O código não é reutilizado.`,()=>{S.books=S.books.filter(b=>b.id!==EDIT.id);save();closeDrawer();render();toast('Livro excluído')});
+    $('#lend').onclick=()=>{collect();const i=S.books.findIndex(b=>b.id===EDIT.id);S.books[i]=EDIT;save();closeDrawer();if(EDIT.emprestimo)devolver(EDIT.id);else lendForm(EDIT.id)};
+  }
+}
+async function lookup(raw){
+  const isbn=String(raw||'').replace(/\D/g,'');const msg=$('#lkMsg');
+  if(isbn.length!==13&&isbn.length!==10){msg.textContent='O ISBN tem 10 ou 13 dígitos.';return}
+  const dup=S.books.find(b=>b.isbn===isbn);if(dup){msg.innerHTML=`<span class="late">Você já tem este livro: ${esc(dup.codigo)} · ${esc(dup.titulo)}</span>`;return}
+  EDIT.isbn=isbn;$('[data-k="isbn"]').value=isbn;msg.textContent='Buscando…';
+  const w=S.wishes.find(x=>x.isbn===isbn);
+  const m=await fetchMeta(isbn);
+  if(!m){msg.textContent=navigator.onLine?'Não encontrei este ISBN nas bases. Preencha à mão.':'Sem internet agora. Preencha à mão ou tente de novo depois.';return}
+  collect();mergeMeta(EDIT,m);
+  ['titulo','subtitulo','autores','editora','ano','paginas','idioma','sinopse'].forEach(k=>{const el=$(`[data-k="${k}"]`);if(el&&EDIT[k]!=null)el.value=EDIT[k]});
+  const p=$('#cvPrev');if(p&&EDIT.capaUrl){p.style.background=`${catColor(EDIT.categoria)} url('${EDIT.capaUrl}') center/cover no-repeat`;p.textContent=''}
+  msg.textContent='Dados preenchidos ('+m.fonte+'). Confira e complete o que faltar.';
+}
+async function getJSON(u){try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}}
+async function fetchMeta(isbn){
+  let m={};const fontes=[];
+  const j=await getJSON('https://brasilapi.com.br/api/isbn/v1/'+isbn);
+  if(j&&j.title){fontes.push('BrasilAPI');m={titulo:j.title,subtitulo:j.subtitle,autores:(j.authors||[]).join(', '),editora:j.publisher,ano:j.year,paginas:j.page_count,capaUrl:j.cover_url,sinopse:j.synopsis}}
+  if(!m.titulo||!m.capaUrl||!m.sinopse){const g=await getJSON('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);const v=g&&g.items&&g.items[0]&&g.items[0].volumeInfo;
+    if(v){fontes.push('Google Livros');const L={pt:'Português',en:'Inglês',es:'Espanhol',fr:'Francês',it:'Italiano',de:'Alemão'};const gm={titulo:v.title,subtitulo:v.subtitle,autores:(v.authors||[]).join(', '),editora:v.publisher,ano:(v.publishedDate||'').slice(0,4),paginas:v.pageCount,idioma:L[v.language]||'',capaUrl:v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail||'').replace('http:','https:').replace('&edge=curl',''),sinopse:v.description};
+      for(const k in gm)if(!m[k]&&gm[k])m[k]=gm[k]}}
+  if(!fontes.length)return null;
+  if(!m.capaUrl){const o=await getJSON('https://openlibrary.org/api/books?bibkeys=ISBN:'+isbn+'&format=json&jscmd=data');const d=o&&o['ISBN:'+isbn];if(d&&d.cover)m.capaUrl=(d.cover.medium||d.cover.large||'').replace('http:','https:')}
+  m.fonte=fontes.join(' + ');return m;
+}
+function mergeMeta(b,m){let k=0;for(const f of ['titulo','subtitulo','autores','editora','ano','paginas','idioma','sinopse','capaUrl']){if(m[f]&&!b[f]){b[f]=f==='ano'||f==='paginas'?(+m[f]||m[f]):String(m[f]);k++}}if(m.capaUrl&&!b.capa&&!b.capaUrl){b.capaUrl=m.capaUrl}return k}
+function openDrawer(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
+
+/* ---------- LEITOR DE CÓDIGO ---------- */
+let ZX=null,scanCb=null;
+function loadZX(){return ZX||(ZX=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>ok(window.ZXing);s.onerror=no;document.head.appendChild(s)}))}
+let SC=null;
+async function scan(cb,cont){
+  scanCb=cb;const box=$('#scanner'),v=$('#scanV');box.classList.add('on');$('#scanMsg').textContent=cont?'Bipe os livros um a um. Toque em Concluir quando terminar.':'Aponte a câmera para o código de barras ou para o QR da etiqueta';
+  SC={cont,last:'',at:0,stop:null};const me=SC;
+  const hit=txt=>{if(SC!==me)return;const t=String(txt).trim();const now=Date.now();if(t===me.last&&now-me.at<3000)return;me.last=t;me.at=now;
+    try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}beep();
+    if(!me.cont){stopScan();cb(t)}else{const r=cb(t);if(r)$('#scanMsg').textContent=r}};
+  try{
+    if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13')){
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','qr_code','code_128']});let alive=true;
+      me.stop=()=>{alive=false;stream.getTracks().forEach(t=>t.stop());v.srcObject=null};
+      const loop=async()=>{if(!alive)return;try{const r=await det.detect(v);if(r[0])hit(r[0].rawValue)}catch(e){}setTimeout(loop,140)};loop();
+    }else{
+      const Z=await loadZX();const hints=new Map();hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.CODE_128]);
+      const rd=new Z.BrowserMultiFormatReader(hints,300);me.stop=()=>{try{rd.reset()}catch(e){}};
+      await rd.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},v,(res)=>{if(res)hit(res.getText())});
+    }
+  }catch(err){$('#scanMsg').textContent='Não consegui abrir a câmera. Permita o acesso à câmera nas configurações do navegador ou use uma foto.'}
+}
+function stopScan(){if(SC&&SC.stop)SC.stop();SC=null;$('#scanner').classList.remove('on')}
+let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.09)}catch(e){}}
+$('#scanClose').onclick=stopScan;
+$('#scanPhoto').onclick=()=>{const cb=scanCb,cont=SC&&SC.cont;stopScan();scanCb=x=>{const r=cb(x);if(cont&&r)toast(r)};const i=$('#camIn');i.value='';i.click()};
+$('#camIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Lendo código…');
+  try{const Z=await loadZX();const url=URL.createObjectURL(f);const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);
+    const rd=new Z.BrowserMultiFormatReader(hints);const res=await rd.decodeFromImageUrl(url);URL.revokeObjectURL(url);scanCb&&scanCb(res.getText().trim())}
+  catch(err){toast('Não consegui ler o código. Tente uma foto mais próxima e nítida.')}};
+$('#coverIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const w=320,h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);EDIT.capa=c.toDataURL('image/jpeg',.72);const p=$('#cvPrev');p.style.background='';p.style.backgroundImage=`url('${EDIT.capa}')`;p.style.backgroundSize='cover';p.textContent='';URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+const findByCode=c=>{const raw=String(c).trim().toUpperCase(),mm=raw.match(/TD-\d{4}/),k=mm?mm[0]:raw;const d=k.replace(/\D/g,'');return S.books.find(b=>b.codigo===k)||(d.length>=10?S.books.find(b=>b.isbn===d):null)};
+
+/* ---------- EMPRÉSTIMOS ---------- */
+function vEmp(){
+  const act=S.books.filter(b=>b.emprestimo).sort((a,b)=>(a.emprestimo.prazo||'9').localeCompare(b.emprestimo.prazo||'9'));
+  return `<div class="top"><div><h1>Empréstimos</h1><p>${act.length} livros fora de casa</p></div><button class="btn" id="newLoan">${ic('emprestimos',18)}Novo empréstimo</button></div>
+  <div class="card" style="margin-bottom:16px"><h2>Em aberto</h2>${act.length?`<table class="tbl stack"><thead><tr><th>Livro</th><th>Com quem</th><th>Desde</th><th>Prazo</th><th></th></tr></thead><tbody>${act.map(b=>{const e=b.emprestimo,l=e.prazo&&e.prazo<today();return `<tr><td><b>${esc(b.titulo)}</b><br><small class="note">${esc(b.codigo)}</small></td><td>${esc(e.pessoa)}</td><td>${fmtD(e.data)}</td><td class="${l?'late':''}">${fmtD(e.prazo)||'—'}${l?' · vencido':''}</td><td><button class="btn soft" data-dev="${esc(b.id)}">Devolvido</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nenhum livro emprestado.</p>'}</div>
+  <div class="card"><h2>Histórico</h2>${S.loans.length?`<table class="tbl stack"><thead><tr><th>Livro</th><th>Com quem</th><th>Saiu</th><th>Voltou</th></tr></thead><tbody>${S.loans.slice().reverse().map(x=>`<tr><td>${esc(x.titulo)}</td><td>${esc(x.pessoa)}</td><td>${fmtD(x.data)}</td><td>${fmtD(x.volta)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">As devoluções registradas aparecem aqui.</p>'}</div>`;
+}
+function lendForm(id){
+  const b=id?S.books.find(x=>x.id===id):null;
+  const people=[...new Set(S.loans.map(l=>l.pessoa))];
+  const prazo=new Date(Date.now()+30*864e5);const pz=prazo.getFullYear()+'-'+String(prazo.getMonth()+1).padStart(2,'0')+'-'+String(prazo.getDate()).padStart(2,'0');
+  $('#drawer').innerHTML=`<div class="dh"><h2>Emprestar livro</h2><button class="x" data-close aria-label="Fechar">×</button></div><div class="db"><div class="fg" style="padding:0">
+  <label class="f w">Livro (código, título ou bipe)<input id="lBook" list="lbl" value="${b?esc(b.codigo+' · '+b.titulo):''}"><datalist id="lbl">${S.books.filter(x=>!x.emprestimo).map(x=>`<option value="${esc(x.codigo+' · '+x.titulo)}">`).join('')}</datalist></label>
+  <label class="f w">Com quem<input id="lWho" list="lpl"><datalist id="lpl">${people.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
+  <label class="f">Data<input id="lDate" type="date" value="${today()}"></label><label class="f">Devolver até<input id="lDue" type="date" value="${pz}"></label>
+  <label class="f w">Observação<input id="lObs"></label></div><p class="note">Quando o prazo vencer, o aviso aparece na página inicial.</p></div><div class="df"><button class="btn" id="lSave">Registrar empréstimo</button></div>`;
+  openDrawer();
+  $('#lSave').onclick=()=>{const code=$('#lBook').value.split(' · ')[0];const bk=findByCode(code);const who=$('#lWho').value.trim();
+    if(!bk){toast('Escolha um livro do acervo');return}if(!who){toast('Informe com quem está');return}
+    bk.emprestimo={pessoa:who,data:$('#lDate').value,prazo:$('#lDue').value,obs:$('#lObs').value,localAnterior:bk.local};save();closeDrawer();go('emprestimos');toast('Empréstimo registrado')};
+}
+function devolver(id){const b=S.books.find(x=>x.id===id);ask('Registrar devolução?',`${b.titulo} volta para ${b.emprestimo.localAnterior||b.local}.`,()=>{S.loans.push({livro:b.id,titulo:b.titulo,pessoa:b.emprestimo.pessoa,data:b.emprestimo.data,volta:today()});b.local=b.emprestimo.localAnterior||b.local;b.emprestimo=null;save();render();toast('Devolução registrada')})}
+
+/* ---------- CONFERÊNCIA ---------- */
+function vConf(){
+  const c=S.conf;
+  if(!c)return `<div class="top"><div><h1>Conferência do acervo</h1><p>Bipe cada livro na estante e o app marca como encontrado. No fim, mostra o que faltou.</p></div></div>
+  <div class="card" style="max-width:640px"><h2>Nova conferência</h2><div class="fg" style="padding:0"><label class="f">Conferir<select id="cLoc"><option value="">Acervo inteiro (físicos)</option>${S.settings.locais.filter(l=>l!=='Emprestado').map(l=>`<option>${esc(l)}</option>`).join('')}</select></label><div style="display:flex;align-items:flex-end"><button class="btn" id="cStart">Começar</button></div></div>
+  <p class="note">Livros sem ISBN ou com etiqueta TD podem ser conferidos pelo QR code da etiqueta ou digitando o código. Se um ISBN bipado ainda não estiver ligado a nenhum livro (caso dos livros vindos da planilha), o app pergunta qual é e completa a ficha.</p></div>
+  ${S.confHist.length?`<div class="card" style="max-width:640px;margin-top:16px"><h2>Conferências anteriores</h2>${S.confHist.slice().reverse().map(h=>`<div class="mini" style="cursor:default"><div><div class="t">${fmtD(h.inicio)} · ${esc(h.local||'Acervo inteiro')}</div><div class="s">${h.ok} encontrados · ${h.faltam} não encontrados</div></div></div>`).join('')}</div>`:''}`;
+  const pool=confPool(),ok=pool.filter(b=>c.ok[b.id]),miss=pool.filter(b=>!c.ok[b.id]);const pct=pool.length?Math.round(ok.length/pool.length*100):0;
+  return `<div class="top"><div><h1>Conferindo: ${esc(c.local||'acervo inteiro')}</h1><p>Iniciada em ${fmtD(c.inicio)}</p></div><button class="btn ghost" id="cEnd">Encerrar conferência</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="confbig"><div class="n">${ok.length}<span style="color:var(--mute);font-size:.5em"> / ${pool.length}</span></div><div style="flex:1;min-width:200px"><div class="goal" style="height:18px"><b style="width:${pct}%"></b></div><span class="note">${pct}% conferido · faltam ${miss.length}</span></div></div>
+  <div class="searchbar" style="margin:16px 0 0"><label class="search">${ic('search')}<input id="cIn" placeholder="Bipe, digite o código TD ou o ISBN e tecle Enter" autocomplete="off"></label><button class="btn" id="cCam">${ic('cam',18)}Bipar com a câmera</button></div><div id="cMsg" class="note" style="margin-top:8px"></div></div>
+  <div class="grid2"><div class="card"><h2>Ainda não encontrados <small class="note">${miss.length}</small></h2><div class="list">${miss.slice(0,40).map(b=>`<div class="row" style="cursor:default">${cover(b)}<div><div class="t">${esc(b.titulo)}</div><div class="s">${esc(b.codigo)} · ${esc(b.local)}${b.sublocal?' · '+esc(b.sublocal):''}</div></div><button class="btn soft" data-cok="${esc(b.id)}">OK</button></div>`).join('')}${miss.length>40?`<p class="note">Mais ${miss.length-40} livros. Use a busca para marcar um específico.</p>`:''}</div></div>
+  <div class="card"><h2>Encontrados <small class="note">${ok.length}</small></h2><div class="list">${ok.slice().sort((a,b)=>c.ok[b.id]-c.ok[a.id]).slice(0,30).map(b=>`<div class="row ok" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><div><div class="t">${esc(b.titulo)}</div><div class="s">${esc(b.codigo)}</div></div><button class="btn ghost" data-cun="${esc(b.id)}" style="background:var(--card)">Desfazer</button></div>`).join('')||'<p class="note">Comece a bipar.</p>'}</div></div></div>`;
+}
+const confPool=()=>S.books.filter(b=>b.formato==='Físico'&&!b.emprestimo&&(!S.conf.local||b.local===S.conf.local));
+function confHit(raw){
+  const msg=$('#cMsg'),code=String(raw).trim();if(!code)return;
+  const b=findByCode(code);
+  if(!S.conf)return '';
+  if(b){if(S.conf.ok[b.id]){const r=`${b.codigo} · ${b.titulo} já tinha sido conferido.`;msg.textContent=r;return r}
+    S.conf.ok[b.id]=Date.now();b.conferido=today();if(S.conf.local&&b.local!==S.conf.local&&!b.emprestimo)b.local=S.conf.local;save();render();const r=`✓ ${b.codigo} · ${b.titulo}`;$('#cMsg').textContent=r;if(!SC)$('#cIn').focus();return r}
+  const d=code.replace(/\D/g,'');
+  if(d.length>=10){if(SC)stopScan();EDIT=null;linkISBN(d);return ''}
+  const r=`Código "${code}" não encontrado no acervo.`;msg.textContent=r;return r;
+}
+function linkISBN(isbn){
+  $('#drawer').innerHTML=`<div class="dh"><h2>ISBN ${esc(isbn)}</h2><button class="x" data-close aria-label="Fechar">×</button></div><div class="db"><p>Este ISBN ainda não está ligado a nenhum livro. Qual destes é ele?</p><label class="search" style="margin-bottom:12px">${ic('search')}<input id="lkQ" placeholder="Título ou autor"></label><div class="list" id="lkR"></div><p class="note">Não está na lista? <button class="btn ghost" id="lkNew" style="margin-top:8px">Cadastrar como livro novo</button></p></div>`;
+  openDrawer();
+  const draw=()=>{const q=norm($('#lkQ').value);const r=S.books.filter(b=>!b.isbn&&(!q||norm(b.titulo+' '+b.autores).includes(q))).slice(0,12);$('#lkR').innerHTML=r.map(b=>`<button class="row" data-link="${esc(b.id)}">${cover(b)}<div><div class="t">${esc(b.titulo)}</div><div class="s">${esc(b.autores)}</div></div><span class="code">${esc(b.codigo)}</span></button>`).join('')};
+  $('#lkQ').oninput=draw;draw();setTimeout(()=>$('#lkQ').focus(),250);
+  $('#lkR').onclick=e=>{const id=e.target.closest('[data-link]')?.dataset.link;if(!id)return;const b=S.books.find(x=>x.id===id);b.isbn=isbn;if(S.conf){S.conf.ok[b.id]=Date.now();b.conferido=today()}save();closeDrawer();render();toast(`ISBN ligado a ${b.codigo}. Buscando capa e dados…`);fetchMeta(isbn).then(m=>{if(!m)return;const x=S.books.find(y=>y.id===id);if(!x)return;const k=mergeMeta(x,m);if(k){save();softRender();toast(`${x.codigo}: ${k} campos completados`)}})};
+  $('#lkNew').onclick=()=>{closeDrawer();setTimeout(()=>openBook(null,{isbn}),260)};
+}
+function bindConf(){
+  if(!S.conf){$('#cStart').onclick=()=>{S.conf={inicio:today(),local:$('#cLoc').value,ok:{}};save();render()};return}
+  const i=$('#cIn');i.focus();i.onkeydown=e=>{if(e.key==='Enter'){confHit(i.value);i.value=''}};
+  $('#cCam').onclick=()=>scan(confHit,true);
+  $('#cEnd').onclick=()=>{const pool=confPool(),miss=pool.filter(b=>!S.conf.ok[b.id]);
+    ask('Encerrar conferência?',`${pool.length-miss.length} encontrados e ${miss.length} não encontrados. Os não encontrados passam para o local "Incerto".`,()=>{miss.forEach(b=>b.local='Incerto');S.confHist.push({inicio:S.conf.inicio,local:S.conf.local,ok:pool.length-miss.length,faltam:miss.length});S.conf=null;save();render();toast('Conferência encerrada')})};
+}
+
+/* ---------- ETIQUETAS ---------- */
+function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}"><path d="${p}" fill="#222"/></svg>`}catch(e){return '<svg viewBox="0 0 10 10"></svg>'}}
+function labBooks(){const s=V.labSel;let r=S.books.filter(b=>b.formato==='Físico');if(s==='sem')r=r.filter(b=>!b.etiqueta);else if(s.startsWith('cat:'))r=r.filter(b=>b.categoria===s.slice(4));return r}
+function vEtq(){
+  const r=labBooks(),pg=r.slice(0,33),cats=[...new Set(S.books.map(b=>b.categoria))].sort();
+  return `<div class="top"><div><h1>Etiquetas</h1><p>Folha A4 com 33 etiquetas (3 × 11, 63,5 × 38,1 mm), padrão comum de etiquetas adesivas de papelaria</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mkLab">Marcar como etiquetados</button><button class="btn" id="prLab">Imprimir</button></div></div>
+  <div class="filters"><select id="labSel"><option value="todos">Todos os físicos</option><option value="sem" ${V.labSel==='sem'?'selected':''}>Ainda sem etiqueta</option>${cats.map(c=>`<option value="cat:${esc(c)}" ${V.labSel==='cat:'+c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <p class="count">${r.length} etiquetas · ${Math.ceil(r.length/33)} ${Math.ceil(r.length/33)===1?'folha':'folhas'} · prévia da primeira folha</p>
+  <p class="note" style="max-width:640px;margin:0 auto 14px">O QR code de cada etiqueta leva direto para a ficha do livro no app. Apontando a câmera comum do celular, abre a ficha (só para quem estiver logado). Dentro do app, na conferência ou na busca, ele é lido como o código TD e marca o livro na hora.</p><div class="sheet">${pg.map(b=>`<div class="lab">${qrSVG(qrText(b.codigo))}<div><b>${esc(b.codigo)}</b><small>${esc(b.titulo.length>42?b.titulo.slice(0,40)+'…':b.titulo)}</small><small>Biblioteca T&amp;D</small></div></div>`).join('')}</div>`;
+}
+
+/* ---------- DESEJOS ---------- */
+function vDes(){
+  return `<div class="top"><div><h1>Lista de desejos</h1><p>Livros que vocês querem ter. Ao bipar na livraria, o app avisa se já está no acervo.</p></div><button class="btn soft" id="wCheck">${ic('cam',18)}Já tenho?</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="fg" style="padding:0;grid-template-columns:2fr 1.4fr 1fr auto;align-items:end"><label class="f">Título<input id="wT"></label><label class="f">Autor<input id="wA"></label><label class="f">Para<select id="wP"><option>Os dois</option><option>Tainá</option><option>Douglas</option></select></label><button class="btn" id="wAdd">Adicionar</button></div></div>
+  <div class="list">${S.wishes.map((w,i)=>`<div class="row" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><div><div class="t">${esc(w.titulo)}</div><div class="s">${esc(w.autor||'')} · para ${esc(w.para)}</div></div><div style="display:flex;gap:6px"><button class="btn soft" data-wbuy="${i}">Comprei</button><button class="btn ghost" data-wrm="${i}" aria-label="Remover">×</button></div></div>`).join('')||'<div class="empty">Nenhum desejo ainda.</div>'}</div>`;
+}
+
+/* ---------- AJUSTES ---------- */
+function vAju(){
+  const list=(k,l)=>`<div class="card" style="margin-bottom:16px"><h2>${l}</h2><div>${S.settings[k].map(x=>`<span class="tagchip">${esc(x)}${k==='locais'&&['Emprestado','Incerto'].includes(x)?'':`<button data-rmset="${k}|${esc(x)}" aria-label="Remover">×</button>`}</span>`).join('')}</div><div class="searchbar" style="margin:10px 0 0"><label class="search"><input data-addset="${k}" placeholder="Adicionar e tecle Enter"></label></div></div>`;
+  return `<div class="top"><div><h1>Ajustes</h1><p>Listas usadas nos cadastros, metas e cópia de segurança</p></div></div>
+  <div class="grid2"><div>${list('clubes','Clubes do livro')}${list('locais','Locais')}${list('sublocais','Detalhes de local (estantes, prateleiras)')}</div><div>
+  <div class="card" style="margin-bottom:16px"><h2>Aparência</h2><div class="seg">${[['auto','Seguir o aparelho'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${themeMode()===k?'on':''}" data-theme-set="${k}">${l}</button>`).join('')}</div><p class="note">Vale só para este aparelho.</p></div>
+  <div class="card" style="margin-bottom:16px"><h2>Meta de leitura anual</h2><div class="fg" style="padding:0">${Object.entries(PEOPLE).map(([p,l])=>`<label class="f">${l}<input type="number" min="1" data-meta="${p}" value="${S.settings.meta[p]}"></label>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Acesso</h2><p style="margin:0">Conectado como <b>${esc(USER?USER.email:"")}</b></p><p class="note">Só taina.feu@gmail.com e douglasturbay@gmail.com entram no acervo.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" id="pwReset">Trocar minha senha</button><button class="btn ghost" data-logout>Sair</button></div></div>
+  <div class="card"><h2>Cópia de segurança</h2><p class="note" style="margin-top:0">Exporta o acervo em planilha (CSV, abre no Excel). O arquivo é baixado para o aparelho.</p><button class="btn soft" id="exp">Exportar acervo</button></div></div></div>`;
+}
+function exportCSV(){
+  const cols=['codigo','titulo','subtitulo','autores','isbn','editora','ano','categoria','serie','volume','formato','acabamento','local','sublocal'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[[...cols,'origem','leitura_taina','leitura_douglas','emprestado_a'].join(';'),...S.books.map(b=>[...cols.map(c=>q(b[c])),q((b.origem||{}).tipo+((b.origem||{}).clube?' '+b.origem.clube:'')),q(st(b,'taina')),q(st(b,'douglas')),q(b.emprestimo?b.emprestimo.pessoa:'')].join(';'))].join('\n');
+  const blob=new Blob(['﻿'+rows],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='acervo-td-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Planilha baixada')
+}
+
+/* ---------- EVENTOS GLOBAIS ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open],[data-go]');if(!t)return;const d=t.dataset;
+  if(d.go)go(d.go);
+  else if('new' in d)openBook(null);
+  else if('more' in d)moreMenu();
+  else if('close' in d)closeDrawer();
+  else if(d.scope){V.scope=d.scope;render()}
+  else if('logout' in d)ask('Sair da conta?','Você vai precisar do e-mail e da senha para entrar de novo neste aparelho.',()=>FB.A.signOut(FB.auth));
+  else if(t.id==='pwReset')FB.A.sendPasswordResetEmail(FB.auth,USER.email).then(()=>toast('Enviamos um link para '+USER.email+' trocar a senha.'),()=>toast('Não foi possível enviar agora. Tente de novo.'));
+  else if(t.id==='doImport')importar(t);
+  else if('quoteNext' in d){QOFF++;render()}
+  else if('quoteAdd' in d){const b=S.books.find(x=>['Lendo','Relendo','Lido'].includes(st(x,S.me)))||S.books[0];openBook(b.id);const s=[...document.querySelectorAll('#drawer details.sec')].find(x=>x.textContent.startsWith('Notas'));if(s){s.open=true;setTimeout(()=>s.scrollIntoView({behavior:'smooth'}),300)}}
+  else if(d.themeSet){try{localStorage.setItem('td-tema',d.themeSet)}catch(err){}applyTheme(d.themeSet);render()}
+  else if(d.open)openBook(d.open);
+  else if(d.filter){const[k,v]=d.filter.split(':');V.f={cat:'',local:'',st:'',fmt:'',tag:''};V.f[k]=v;if(k==='st')S.me=V.scope==='casal'?S.me:V.scope;go('acervo')}
+  else if(d.mode){V.mode=d.mode;render()}
+  else if(t.id==='more'){V.shown+=60;$('#res').innerHTML=resHTML()}
+  else if(t.id==='newLoan')lendForm();
+  else if(d.dev)devolver(d.dev);
+  else if(d.cok){S.conf.ok[d.cok]=Date.now();const b=S.books.find(x=>x.id===d.cok);b.conferido=today();save();render()}
+  else if(d.cun){delete S.conf.ok[d.cun];save();render()}
+  else if(t.id==='prLab'){toast('Na impressão, use tamanho real (100%) e sem margens extras.');setTimeout(()=>window.print(),400)}
+  else if(t.id==='mkLab'){labBooks().forEach(b=>b.etiqueta=today());save();toast('Etiquetas registradas')}
+  else if(t.id==='wAdd'){const ti=$('#wT').value.trim();if(!ti){toast('Informe o título');return}S.wishes.push({titulo:ti,autor:$('#wA').value.trim(),para:$('#wP').value});save();render()}
+  else if(d.wrm){S.wishes.splice(+d.wrm,1);save();render()}
+  else if(d.wbuy){const w=S.wishes.splice(+d.wbuy,1)[0];save();render();openBook(null,{titulo:w.titulo,autores:w.autor})}
+  else if(t.id==='wCheck')scan(c=>{const b=findByCode(c);ask(b?'Já está no acervo':'Ainda não tem',b?`${b.codigo} · ${b.titulo}`:`O ISBN ${c} não está no acervo.`,()=>{})});
+  else if(d.rmset){const[k,v]=d.rmset.split('|');S.settings[k]=S.settings[k].filter(x=>x!==v);save();render()}
+  else if(t.id==='exp')exportCSV();
+});
+document.addEventListener('keydown',e=>{const a=e.target.dataset&&e.target.dataset.addset;if(a&&e.key==='Enter'){const v=e.target.value.trim();if(v&&!S.settings[a].includes(v)){S.settings[a].push(v);save();render()}}if(e.key==='Escape')closeDrawer()});
+document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.meta;if(p){S.settings.meta[p]=Math.max(1,+e.target.value||1);save()}if(e.target.id==='labSel'){V.labSel=e.target.value;render()}});
+$('#scrim').onclick=closeDrawer;
+function moreMenu(){$('#drawer').innerHTML=`<div class="dh"><h2>Mais</h2><button class="x" data-close aria-label="Fechar">×</button></div><div class="db">${[['emprestimos','Empréstimos'],['etiquetas','Etiquetas'],['desejos','Lista de desejos'],['ajustes','Ajustes']].map(([k,l])=>`<button class="nav" style="width:100%" data-go="${k}" onclick="">${ic(k)}${l}</button>`).join('')}<div style="margin-top:20px" class="note">Conectado como</div><div class="who" style="margin-top:6px"><span style="flex:1;padding:8px 10px;font-weight:600">${esc(PEOPLE[S.me]||'')}</span><button data-logout style="flex:none;padding:8px 12px">Sair</button></div></div>`;openDrawer();document.querySelectorAll('#drawer [data-go],#drawer [data-me]').forEach(b=>b.addEventListener('click',closeDrawer))}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWith('livro-')){const b=findByCode(h.slice(6));if(b)openBook(b.id);return}if(h&&h!==V.view&&VIEWS.some(v=>v[0]===h)){V.view=h;render()}});
+
+/* ---------- CARGA ---------- */
+const ACCESS={'taina.feu@gmail.com':'taina','douglasturbay@gmail.com':'douglas'};
+let USER=null;const DEF=JSON.parse(JSON.stringify(S.settings));
+function catsUpdate(){const c={};S.books.forEach(b=>c[b.categoria]=(c[b.categoria]||0)+1);S.settings.categorias=Object.keys(c).sort((a,b)=>c[b]-c[a])}
+function chrome(on){$('#side').style.display=on?'':'none';$('#bnav').style.display=on?'':'none';$('.app').style.gridTemplateColumns=on?'':'1fr'}
+function loginView(msg){
+  chrome(false);
+  $('#main').innerHTML=`<div class="login"><div><div class="logo">${ic('acervo',30)}</div><h1 style="font-size:28px">Biblioteca T&amp;D</h1><p class="note" style="margin:0">Entre com o e-mail e a senha cadastrados.</p>
+  <form id="lf" style="display:grid;gap:12px"><label class="f">E-mail<input id="lfE" type="email" autocomplete="username" inputmode="email" required></label><label class="f">Senha<input id="lfP" type="password" autocomplete="current-password" required></label>
+  <div id="lfMsg" class="late" style="font-weight:500">${esc(msg||'')}</div><button class="btn" type="submit" style="justify-content:center">Entrar</button></form>
+  <button class="linkbtn" id="lfForgot" type="button">Esqueci minha senha</button></div></div>`;
+  const err=c=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.','auth/invalid-email':'E-mail inválido.'}[c]||'Não foi possível entrar ('+c+').');
+  $('#lf').onsubmit=e=>{e.preventDefault();$('#lfMsg').textContent='';FB.A.signInWithEmailAndPassword(FB.auth,$('#lfE').value.trim(),$('#lfP').value).catch(x=>$('#lfMsg').textContent=err(x.code))};
+  $('#lfForgot').onclick=()=>{const em=$('#lfE').value.trim();if(!em){$('#lfMsg').textContent='Digite seu e-mail acima e toque de novo.';return}FB.A.sendPasswordResetEmail(FB.auth,em).then(()=>{$('#lfMsg').style.color='var(--ink)';$('#lfMsg').textContent='Se o e-mail estiver cadastrado, chega um link para criar nova senha.'},x=>$('#lfMsg').textContent=err(x.code))};
+}
+let UNSUB=[];
+function startData(){
+  const {F,db}=FB;let first=true;
+  UNSUB.push(F.onSnapshot(F.collection(db,'livros'),{includeMetadataChanges:false},snap=>{
+    const arr=[];SYNC.books.clear();snap.forEach(d=>{const b=d.data();arr.push(b);SYNC.books.set(d.id,stable(b))});
+    S.books=arr;catsUpdate();
+    if(first){first=false;const h=location.hash.slice(1);render();if(h.startsWith('livro-')){const b=findByCode(h.slice(6));if(b)openBook(b.id)}}else softRender();
+  },e=>{$('#main').innerHTML=`<div class="card"><h2>Sem acesso ao acervo</h2><p>${esc(e.code||e.message)}</p><p class="note">Confira se as regras do Firestore foram publicadas.</p></div>`}));
+  const est=(k,fn)=>UNSUB.push(F.onSnapshot(F.doc(db,'estado',k),d=>{const x=d.exists()?d.data():null;fn(x);SYNC.est[k]=stable(estado()[k]);softRender()}));
+  est('config',x=>{S.settings=Object.assign(JSON.parse(JSON.stringify(DEF)),x&&x.settings||{});catsUpdate()});
+  est('emprestimos',x=>S.loans=x&&x.lista||[]);
+  est('desejos',x=>S.wishes=x&&x.lista||[]);
+  est('conferencia',x=>{S.conf=x&&x.atual||null;S.confHist=x&&x.hist||[]});
+}
+async function importar(btn){
+  if(S.books.length){toast('O acervo já tem livros.');return}
+  btn.disabled=true;btn.textContent='Importando…';
+  try{const r=await fetch('acervo.json',{cache:'no-store'});if(!r.ok)throw new Error('arquivo não encontrado');const books=await r.json();
+    books.forEach(b=>Object.assign(b,{subtitulo:'',ano:null,edicao:'',paginas:null,idioma:'Português',tradutor:'',conservacao:'',autografado:false,primeira:false,capa:'',capaUrl:'',sinopse:'',notas:'',citacoes:'',emprestimo:null,leitura:{},criado:today()}));
+    S.books=books;catsUpdate();save();render();toast(books.length+' livros importados')}
+  catch(e){btn.disabled=false;btn.textContent='Importar acervo da planilha';toast('Não foi possível importar: '+e.message)}
+}
+(async()=>{
+  const C=window.FIREBASE_CONFIG;
+  if(!C||!C.apiKey){chrome(false);$('#main').innerHTML='<div class="login"><div><h1 style="font-size:26px">Quase pronto</h1><p>Falta preencher a configuração do Firebase no arquivo firebase-config.js.</p></div></div>';return}
+  const V10='https://www.gstatic.com/firebasejs/10.14.1/';
+  let A,F,app;
+  try{const [m1,m2,m3]=await Promise.all([import(V10+'firebase-app.js'),import(V10+'firebase-auth.js'),import(V10+'firebase-firestore.js')]);app=m1.initializeApp(C);A=m2;F=m3}
+  catch(e){$('#main').innerHTML='<div class="login"><div><h1 style="font-size:24px">Sem conexão</h1><p>Abra o app com internet pelo menos uma vez neste aparelho.</p></div></div>';return}
+  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  const auth=A.getAuth(app);FB={A,F,db,auth};
+  A.onAuthStateChanged(auth,u=>{
+    UNSUB.forEach(f=>f());UNSUB=[];closeDrawer();
+    if(!u){USER=null;loginView();return}
+    const who=ACCESS[(u.email||'').toLowerCase()];
+    if(!who){USER=null;loginView('Esta conta não tem acesso ao acervo.');A.signOut(auth);return}
+    USER=u;S.me=who;V.scope=who;chrome(true);
+    const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))V.view=h;
+    $('#main').innerHTML='<p style="color:var(--mute)">Carregando o acervo…</p>';startData();
+  });
+})();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
