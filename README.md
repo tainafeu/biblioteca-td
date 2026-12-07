@@ -21,7 +21,7 @@ Endereço: https://tainafeu.github.io/biblioteca-td/
 | `firebase-config.js` | Configuração pública do projeto Firebase |
 | `sw.js` | Service worker: guarda o app no aparelho para abrir offline. **Ao publicar mudanças, aumente `CACHE` (td-v1 → td-v2…)** |
 | `manifest.json`, `icon-*.png` | Instalação como app |
-| `acervo.json` | Importação inicial da planilha antiga (400 livros). Apagar depois de importado |
+| (removido) `acervo.json` | Importação inicial da planilha antiga, já feita em 07/12/2026 |
 
 ## Modelo de dados (Firestore)
 
