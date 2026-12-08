@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir sem internet. Os livros ficam no cache do próprio Firestore.
-const CACHE = 'td-v4';
+const CACHE = 'td-v5';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 const CDN = /(^|\.)(gstatic\.com|jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });

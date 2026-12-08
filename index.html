@@ -369,7 +369,7 @@ function bindAcervo(){
 
 /* ---------- FICHA / CADASTRO ---------- */
 function blank(){return{id:'',codigo:'',titulo:'',subtitulo:'',autores:'',isbn:'',editora:'',ano:'',edicao:'',paginas:'',idioma:'Português',tradutor:'',categoria:'Literatura',tags:[],serie:'',volume:null,formato:'Físico',acabamento:'Comum',conservacao:'Bom',autografado:false,primeira:false,origem:{tipo:'Compra'},local:'Casa',sublocal:'',leitura:{},capa:'',notas:'',citacoes:'',emprestimo:null}}
-function nextCode(){const m=S.books.reduce((x,b)=>Math.max(x,+b.codigo.slice(3)||0),0);return 'TD-'+String(m+1).padStart(4,'0')}
+function nextCode(){const m=Math.max(S.settings.ultimoCodigo||0,S.books.reduce((x,b)=>Math.max(x,+b.codigo.slice(3)||0),0));S.settings.ultimoCodigo=m+1;return 'TD-'+String(m+1).padStart(4,'0')}
 let EDIT=null;
 function openBook(id,prefill){
   EDIT=id?JSON.parse(JSON.stringify(S.books.find(b=>b.id===id))):Object.assign(blank(),prefill||{});
@@ -424,7 +424,7 @@ function bindForm(isNew){
   }else{
     $('#isbnCam').onclick=()=>scan(async c=>{const d=String(c).replace(/\D/g,'');if(d.length<10){toast('Isso não parece um ISBN');return}const o=S.books.find(x=>x.isbn===d&&x.id!==EDIT.id);if(o){toast(`Este ISBN já está em ${o.codigo}`);return}collect();EDIT.isbn=d;toast('Buscando dados…');const m=await fetchMeta(d);const k=m?mergeMeta(EDIT,m):0;const i=S.books.findIndex(x=>x.id===EDIT.id);S.books[i]=EDIT;save();openBook(EDIT.id);toast(k?`ISBN salvo e ${k} campos completados`:'ISBN salvo')});
     if($('#fillNet'))$('#fillNet').onclick=async()=>{collect();toast('Buscando dados…');const m=await fetchMeta(EDIT.isbn);if(!m){toast('Nada encontrado para este ISBN');return}const k=mergeMeta(EDIT,m);const i=S.books.findIndex(x=>x.id===EDIT.id);S.books[i]=EDIT;save();openBook(EDIT.id);toast(k?k+' campos completados':'Os dados já estavam completos')};
-    $('#del').onclick=()=>ask('Excluir este livro?',`${EDIT.codigo} · ${EDIT.titulo} sai do acervo. O código não é reutilizado.`,()=>{S.books=S.books.filter(b=>b.id!==EDIT.id);save();closeDrawer();render();toast('Livro excluído')});
+    $('#del').onclick=()=>ask('Excluir este livro?',`${EDIT.codigo} · ${EDIT.titulo} sai do acervo. O código ${EDIT.codigo} fica aposentado e não será usado por outro livro.`,()=>{const n=+EDIT.codigo.slice(3)||0;S.settings.ultimoCodigo=Math.max(S.settings.ultimoCodigo||0,n);S.books=S.books.filter(b=>b.id!==EDIT.id);save();closeDrawer();render();toast('Livro excluído')});
     $('#lend').onclick=()=>{collect();const i=S.books.findIndex(b=>b.id===EDIT.id);S.books[i]=EDIT;save();closeDrawer();if(EDIT.emprestimo)devolver(EDIT.id);else lendForm(EDIT.id)};
   }
 }
