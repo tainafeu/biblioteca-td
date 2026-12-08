@@ -178,13 +178,14 @@ label.f textarea{min-height:80px;resize:vertical}
 .confbig{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .confbig .n{font:600 clamp(40px,6vw,56px)/1 Outfit,system-ui,sans-serif}
 .ok{background:var(--sage)}.miss{background:var(--peach)}
-.sheet{background:#fff;color:#222;width:100%;max-width:640px;aspect-ratio:210/297;margin:0 auto;padding:3.6% 2.3%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100% - 0px)/11);gap:0 1.2%;box-shadow:0 6px 30px #0002;border-radius:4px}
+.sheet{background:#fff;color:#222;width:100%;max-width:640px;aspect-ratio:210/297;margin:0 auto;padding:5.1% 3.43%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(7,1fr);gap:0 1.21%;box-shadow:0 6px 30px #0002;border-radius:4px}
 .lab{border:1px dashed #ddd;border-radius:6px;display:grid;grid-template-columns:auto 1fr;gap:6%;align-items:center;padding:4% 5%;overflow:hidden}
 .lab svg{height:100%;max-height:100%;width:auto;aspect-ratio:1}
-.lab b{font:700 clamp(8px,1.8vw,13px)/1.1 Outfit,system-ui,sans-serif;display:block}.lab small{font-size:clamp(6px,1.1vw,9px);line-height:1.15;display:block;margin-top:2px;color:#555}
+.lab b{font:700 clamp(9px,2.2vw,15px)/1.1 Outfit,system-ui,sans-serif;display:block}.lab small{font-size:clamp(7px,1.4vw,10px);line-height:1.15;display:block;margin-top:2px;color:#555}
 .tagchip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:14px;margin:3px}
 .tagchip button{border:0;background:none;cursor:pointer;color:var(--mute)}
-@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;box-shadow:none;max-width:none;width:210mm;height:297mm;padding:15.1mm 7.2mm;gap:0 2.5mm;grid-auto-rows:38.1mm}.lab{border:0}}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important}#printArea .sheet{box-shadow:none;max-width:none;width:210mm;height:297mm;padding:15.15mm 7.21mm;gap:0 2.54mm;grid-template-columns:repeat(3,63.5mm);grid-template-rows:repeat(7,38.1mm);border-radius:0;aspect-ratio:auto;margin:0;break-after:page}#printArea .lab{border:0}#printArea .lab b{font-size:13px}#printArea .lab small{font-size:8.5px}}@page{size:A4;margin:0}
 .scanner{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column}.scanner.on{display:flex}
 .scanner video{flex:1;width:100%;min-height:0;object-fit:cover}
 .scanner .frame{position:absolute;left:10%;right:10%;top:32%;height:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 2000px #0006;pointer-events:none}
@@ -552,12 +553,13 @@ function bindConf(){
 /* ---------- ETIQUETAS ---------- */
 function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}"><path d="${p}" fill="#222"/></svg>`}catch(e){return '<svg viewBox="0 0 10 10"></svg>'}}
 function labBooks(){const s=V.labSel;let r=S.books.filter(b=>b.formato==='Físico');if(s==='sem')r=r.filter(b=>!b.etiqueta);else if(s.startsWith('cat:'))r=r.filter(b=>b.categoria===s.slice(4));return r}
+const labHTML=b=>`<div class="lab">${qrSVG(qrText(b.codigo))}<div><b>${esc(b.codigo)}</b><small>${esc(b.titulo.length>42?b.titulo.slice(0,40)+'…':b.titulo)}</small><small>Biblioteca T&amp;D</small></div></div>`;
 function vEtq(){
-  const r=labBooks(),pg=r.slice(0,33),cats=[...new Set(S.books.map(b=>b.categoria))].sort();
-  return `<div class="top"><div><h1>Etiquetas</h1><p>Folha A4 com 33 etiquetas (3 × 11, 63,5 × 38,1 mm), padrão comum de etiquetas adesivas de papelaria</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mkLab">Marcar como etiquetados</button><button class="btn" id="prLab">Imprimir</button></div></div>
+  const r=labBooks(),pg=r.slice(0,21),cats=[...new Set(S.books.map(b=>b.categoria))].sort();
+  return `<div class="top"><div><h1>Etiquetas</h1><p>Folhas A4 com 21 etiquetas (3 × 7, 63,5 × 38,1 mm), padrão comum de etiquetas adesivas de papelaria</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mkLab">Marcar como etiquetados</button><button class="btn" id="prLab">Imprimir</button></div></div>
   <div class="filters"><select id="labSel"><option value="todos">Todos os físicos</option><option value="sem" ${V.labSel==='sem'?'selected':''}>Ainda sem etiqueta</option>${cats.map(c=>`<option value="cat:${esc(c)}" ${V.labSel==='cat:'+c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
-  <p class="count">${r.length} etiquetas · ${Math.ceil(r.length/33)} ${Math.ceil(r.length/33)===1?'folha':'folhas'} · prévia da primeira folha</p>
-  <p class="note" style="max-width:640px;margin:0 auto 14px">O QR code de cada etiqueta leva direto para a ficha do livro no app. Apontando a câmera comum do celular, abre a ficha (só para quem estiver logado). Dentro do app, na conferência ou na busca, ele é lido como o código TD e marca o livro na hora.</p><div class="sheet">${pg.map(b=>`<div class="lab">${qrSVG(qrText(b.codigo))}<div><b>${esc(b.codigo)}</b><small>${esc(b.titulo.length>42?b.titulo.slice(0,40)+'…':b.titulo)}</small><small>Biblioteca T&amp;D</small></div></div>`).join('')}</div>`;
+  <p class="count">${r.length} etiquetas · ${Math.ceil(r.length/21)} ${Math.ceil(r.length/21)===1?'folha':'folhas'} · prévia da primeira folha</p>
+  <p class="note" style="max-width:640px;margin:0 auto 14px">O QR code de cada etiqueta leva direto para a ficha do livro no app. Apontando a câmera comum do celular, abre a ficha (só para quem estiver logado). Dentro do app, na conferência ou na busca, ele é lido como o código TD e marca o livro na hora.</p><div class="sheet">${pg.map(labHTML).join('')}</div>`;
 }
 
 /* ---------- DESEJOS ---------- */
@@ -606,7 +608,7 @@ document.addEventListener('click',e=>{
   else if(d.dev)devolver(d.dev);
   else if(d.cok){S.conf.ok[d.cok]=Date.now();const b=S.books.find(x=>x.id===d.cok);b.conferido=today();save();render()}
   else if(d.cun){delete S.conf.ok[d.cun];save();render()}
-  else if(t.id==='prLab'){toast('Na impressão, use tamanho real (100%) e sem margens extras.');setTimeout(()=>window.print(),400)}
+  else if(t.id==='prLab'){const r=labBooks();let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}let s='';for(let i=0;i<r.length;i+=21)s+=`<div class="sheet">${r.slice(i,i+21).map(labHTML).join('')}</div>`;pa.innerHTML=s;toast('Na impressão, use tamanho real (100%) e margens "Nenhuma".');setTimeout(()=>window.print(),400)}
   else if(t.id==='mkLab'){labBooks().forEach(b=>b.etiqueta=today());save();toast('Etiquetas registradas')}
   else if(t.id==='wAdd'){const ti=$('#wT').value.trim();if(!ti){toast('Informe o título');return}S.wishes.push({titulo:ti,autor:$('#wA').value.trim(),para:$('#wP').value});save();render()}
   else if(d.wrm){S.wishes.splice(+d.wrm,1);save();render()}
